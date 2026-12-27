@@ -25,9 +25,10 @@ bin\Release\net11.0-windows\win-x64\publish\GMMKSliderVolume.exe
 
 1. Connect your GMMK Numpad.
 2. Run `GMMKSliderVolume.exe`.
-3. Move the slider to change system volume.
-4. Right-click the tray icon to exit.
+3. Move the slider slightly when the program starts (so it can detect the correct interface).
+4. Move the slider to change system volume.
+5. Right-click the tray icon to exit.
 
 ## How it works
 
-The GMMK Numpad exposes the slider as a HID device (VID `0x320F`, PID `0x5088`) on interface 4. The program reads the absolute position and maps it to the Windows master volume via the Core Audio API.
+The GMMK Numpad exposes the slider as a HID device (VID `0x320F`, PID `0x5088`). On startup the program scans all interfaces and automatically finds the one that sends slider data (reports starting with `F8-32-00`). It then reads the absolute position and maps it to the Windows master volume via the Core Audio API.
