@@ -2,6 +2,8 @@
 
 Maps the physical slider on the Glorious GMMK Numpad to the Windows system volume. Runs in the system tray.
 
+Tested with firmware **0089**.
+
 ## Requirements
 
 - Windows 10/11
