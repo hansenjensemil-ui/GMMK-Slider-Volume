@@ -31,14 +31,14 @@ class Program
             return;
         }
 
-        var devices = HidDevices.Enumerate(VendorId, ProductId).ToList();
-        if (devices.Count < 5)
+        // Find slider-interface automatisk
+        slider = FindSliderDevice();
+        if (slider == null)
         {
-            MessageBox.Show("GMMK Numpad ikke fundet.", "GMMK Slider", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show("GMMK Numpad slider ikke fundet.\nEr enheden tilsluttet?", "GMMK Slider", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
-        slider = devices[4];
         try
         {
             slider.OpenDevice();
@@ -65,6 +65,47 @@ class Program
         thread.Start();
 
         Application.Run();
+    }
+
+    static HidDevice? FindSliderDevice()
+    {
+        var devices = HidDevices.Enumerate(VendorId, ProductId).ToList();
+        if (!devices.Any())
+            return null;
+
+        // Proev hver interface og se om den sender slider-data (starter med F8-32)
+        foreach (var dev in devices)
+        {
+            try
+            {
+                dev.OpenDevice();
+                var start = DateTime.Now;
+
+                while ((DateTime.Now - start).TotalSeconds < 1.5)
+                {
+                    var report = dev.ReadReport(200);
+                    if (report?.Data != null && report.Data.Length >= 5)
+                    {
+                        // Slider-data starter med F8-32-00
+                        if (report.Data[0] == 0xF8 && report.Data[1] == 0x32 && report.Data[2] == 0x00)
+                        {
+                            dev.CloseDevice();
+                            return dev;
+                        }
+                    }
+                    Thread.Sleep(20);
+                }
+
+                dev.CloseDevice();
+            }
+            catch
+            {
+                try { dev.CloseDevice(); } catch { }
+            }
+        }
+
+        // Fallback: hvis ingen data kom, brug sidste interface
+        return devices.LastOrDefault();
     }
 
     static void Exit()
